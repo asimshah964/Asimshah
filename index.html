@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101827">
+<title>ASIM HISAB BOOK — Business Manager</title>
+<style>
+:root{--bg:#0b1220;--panel:#121f33;--panel2:#1a2b43;--line:#2a3c55;--text:#f4f7fb;--muted:#a9b8ca;--mint:#56e6bd;--blue:#7db8ff;--red:#ff7885;--gold:#ffd479}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(145deg,#0b1220,#12233a);color:var(--text);font-family:system-ui,-apple-system,Segoe UI,Arial,sans-serif}
+header{padding:22px 16px 18px;background:linear-gradient(120deg,#142a45,#183c55);border-bottom:1px solid var(--line);text-align:center}
+header h1{margin:0;color:var(--mint);letter-spacing:1.5px;font-size:clamp(23px,5vw,32px)}header p{margin:6px 0 0;color:var(--muted);font-size:13px}
+.wrap{max-width:1050px;margin:auto;padding:16px}.card{background:rgba(18,31,51,.96);border:1px solid var(--line);border-radius:17px;padding:16px;margin:13px 0;box-shadow:0 12px 30px #0002}
+h2{font-size:18px;margin:0 0 13px}h3{font-size:13px;color:var(--muted);margin:0 0 8px}
+input,select,textarea,button{font:inherit;border-radius:11px;padding:12px;border:1px solid var(--line);width:100%;margin:5px 0}
+input,select,textarea{background:#0d192b;color:var(--text);outline:none}button{background:var(--mint);color:#08251e;font-weight:800;border:0;cursor:pointer}button.secondary{background:#263d59;color:var(--text);border:1px solid var(--line)}button.danger{background:#6e2e3b;color:#fff}button.gold{background:var(--gold);color:#332300}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.stat{background:var(--panel2);border:1px solid var(--line);padding:14px;border-radius:14px;min-width:0}.stat strong{font-size:clamp(17px,3vw,23px);overflow-wrap:anywhere}.stat .label{color:var(--muted);font-size:12px;margin-bottom:7px}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin:12px 0}.tabs button{padding:10px 5px;font-size:13px;background:#20344e;color:var(--text)}.tabs button.active{background:var(--mint);color:#08251e}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:9px}.three{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}.hidden{display:none!important}.muted{color:var(--muted);font-size:12px}.record{padding:12px 0;border-bottom:1px solid var(--line);display:flex;gap:10px;justify-content:space-between;align-items:center}.record:last-child{border:0}.record .desc{font-weight:700;overflow-wrap:anywhere}.amount.income{color:var(--mint)}.amount.expense{color:var(--red)}.pill{display:inline-block;border-radius:30px;padding:3px 8px;background:#263d59;color:var(--muted);font-size:11px}
+.actions{display:flex;gap:7px;flex-wrap:wrap}.actions button{width:auto;flex:1;min-width:110px}.empty{text-align:center;color:var(--muted);padding:20px}
+table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:9px 6px;border-bottom:1px solid var(--line);text-align:left}th{color:var(--muted)}
+footer{text-align:center;color:var(--muted);font-size:11px;padding:20px}
+#login{max-width:430px;margin:35px auto}.small-note{font-size:11px;color:var(--muted);line-height:1.5}
+@media(max-width:650px){.grid{grid-template-columns:repeat(2,1fr)}.tabs{grid-template-columns:repeat(2,1fr)}.row,.three{grid-template-columns:1fr}.record{align-items:flex-start}.record .actions{max-width:120px}}
+@media print{body{background:#fff;color:#111}.no-print,header,.tabs,button{display:none!important}.card,.stat{background:#fff;color:#111;border:1px solid #ccc;box-shadow:none}.muted,.stat .label{color:#444}}
+</style>
+</head>
+<body>
+<header><h1>ASIM HISAB BOOK</h1><p>Premium Business & Personal Accounts Manager</p></header>
+<div class="wrap">
+<section id="login" class="card">
+<h2>🔐 Welcome Back</h2><p class="muted">Apna password enter karein</p>
+<input id="loginPass" type="password" placeholder="Password" autocomplete="current-password">
+<button onclick="login()">Login</button>
+<p class="small-note">First-time password: <b>1234</b>. Login ke baad Settings mein ja kar password change karein. Yeh basic browser lock hai, strong online security nahi.</p>
+</section>
+
+<main id="app" class="hidden">
+<div class="grid">
+<div class="stat"><div class="label">💰 TOTAL INCOME</div><strong id="income">Rs 0</strong></div>
+<div class="stat"><div class="label">💸 TOTAL EXPENSE</div><strong id="expense">Rs 0</strong></div>
+<div class="stat"><div class="label">📊 NET BALANCE</div><strong id="balance">Rs 0</strong></div>
+<div class="stat"><div class="label">📒 TOTAL ENTRIES</div><strong id="count">0</strong></div>
+</div>
+<nav class="tabs no-print">
+<button class="active" data-tab="dashboard" onclick="showTab('dashboard',this)">🏠 Dashboard</button>
+<button data-tab="entries" onclick="showTab('entries',this)">➕ Hisab</button>
+<button data-tab="customers" onclick="showTab('customers',this)">👥 Customers</button>
+<button data-tab="reports" onclick="showTab('reports',this)">📈 Reports</button>
+<button data-tab="inventory" onclick="showTab('inventory',this)">📦 Stock</button>
+<button data-tab="backup" onclick="showTab('backup',this)">💾 Backup</button>
+<button data-tab="settings" onclick="showTab('settings',this)">⚙️ Settings</button>
+<button onclick="logout()">🔒 Logout</button>
+</nav>
+
+<section id="tab-dashboard" class="tab">
+<div class="card"><h2>✨ Quick Overview</h2><div class="three">
+<div><h3>Today's Income</h3><strong id="todayIncome">Rs 0</strong></div>
+<div><h3>Today's Expense</h3><strong id="todayExpense">Rs 0</strong></div>
+<div><h3>Customers</h3><strong id="customerCount">0</strong></div></div></div>
+<div class="card"><h2>🕘 Recent Activity</h2><div id="recent"></div></div>
+</section>
+
+<section id="tab-entries" class="tab hidden">
+<div class="card"><h2>➕ Add New Transaction</h2>
+<input id="entryTitle" placeholder="Description (e.g. Shop sale, rent, purchase)">
+<div class="row"><input id="entryAmount" type="number" min="0.01" step="0.01" placeholder="Amount (Rs)">
+<select id="entryType"><option value="income">Income / Jama</option><option value="expense">Expense / Kharcha</option></select></div>
+<div class="row"><input id="entryDate" type="date"><input id="entryParty" placeholder="Customer / Party (optional)"></div>
+<button onclick="addEntry()">Save Transaction</button></div>
+<div class="card"><h2>📋 All Transactions</h2><input id="searchEntries" placeholder="Search description or party..." oninput="renderEntries()">
+<div class="row"><input id="fromDate" type="date" onchange="renderEntries()"><input id="toDate" type="date" onchange="renderEntries()"></div>
+<div id="records"></div></div>
+</section>
+
+<section id="tab-customers" class="tab hidden">
+<div class="card"><h2>👥 Add Customer</h2><div class="row"><input id="custName" placeholder="Customer name"><input id="custPhone" type="tel" placeholder="Phone number"></div>
+<input id="custNote" placeholder="Address / note (optional)"><button onclick="addCustomer()">Save Customer</button></div>
+<div class="card"><h2>Customer List & Udhaar</h2><input id="searchCustomers" placeholder="Search customer..." oninput="renderCustomers()"><div id="customerList"></div></div>
+</section>
+
+<section id="tab-inventory" class="tab hidden">
+<div class="card"><h2>📦 Stock / Products</h2><div class="row"><input id="prodName" placeholder="Product name"><input id="prodQty" type="number" min="0" placeholder="Quantity"></div>
+<div class="row"><input id="prodBuy" type="number" min="0" placeholder="Buy price (Rs)"><input id="prodSell" type="number" min="0" placeholder="Sale price (Rs)"></div>
+<button onclick="addProduct()">Add Product</button></div>
+<div class="card"><h2>Stock List</h2><div id="productList"></div></div>
+</section>
+
+<section id="tab-reports" class="tab hidden">
+<div class="card"><h2>📈 Business Reports</h2><p class="muted">Tamam saved transactions ka summary.</p><div class="three">
+<div><h3>Income</h3><strong id="repIncome">Rs 0</strong></div><div><h3>Expenses</h3><strong id="repExpense">Rs 0</strong></div><div><h3>Net</h3><strong id="repBalance">Rs 0</strong></div></div>
+<div class="actions no-print"><button onclick="window.print()" class="secondary">🖨️ Print Report</button><button onclick="downloadCSV()" class="secondary">⬇️ Export CSV</button></div></div>
+<div class="card"><h2>Monthly Summary</h2><div id="monthly"></div></div>
+</section>
+
+<section id="tab-backup" class="tab hidden">
+<div class="card"><h2>💾 Backup & Restore</h2><p class="muted">Apna data JSON file mein download karein. Naye mobile/browser par restore kar sakte hain.</p>
+<button onclick="backupData()">Download Backup</button>
+<label class="muted" for="restoreFile">Restore backup file</label><input id="restoreFile" type="file" accept="application/json">
+<button class="secondary" onclick="restoreData()">Restore Data</button>
+<button class="danger" onclick="clearAllData()">Delete All App Data</button>
+<p class="small-note">Data is browser ke local storage mein rehta hai. Browser data clear karne ya doosre device par khud-ba-khud transfer nahi hota. Regular backup zaroor banayein.</p></div>
+</section>
+
+<section id="tab-settings" class="tab hidden">
+<div class="card"><h2>⚙️ Settings</h2><label class="muted">Change login password</label><input id="oldPass" type="password" placeholder="Current password"><input id="newPass" type="password" placeholder="New password (at least 4 characters)"><button onclick="changePassword()">Update Password</button></div>
+<div class="card"><h2>ℹ️ About</h2><p>ASIM HISAB BOOK · Premium Business Manager</p><p class="small-note">Yeh offline-first single-device app hai. GitHub Pages par website public hoti hai; is basic password ko secure server login na samjhein. Sensitive financial data ke liye secure backend aur authentication ki zaroorat hoti hai.</p></div>
+</section>
+</main>
+<footer>ASIM HISAB BOOK · Made for your business</footer>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+let password=localStorage.getItem('asimPassword')||'1234';
+let entries=JSON.parse(localStorage.getItem('asimEntriesV2')||'[]');
+let customers=JSON.parse(localStorage.getItem('asimCustomers')||'[]');
+let products=JSON.parse(localStorage.getItem('asimProducts')||'[]');
+const today=()=>new Date().toISOString().slice(0,10);
+$('entryDate').value=today();
+function save(){localStorage.setItem('asimEntriesV2',JSON.stringify(entries));localStorage.setItem('asimCustomers',JSON.stringify(customers));localStorage.setItem('asimProducts',JSON.stringify(products));}
+function money(n){return 'Rs '+Number(n||0).toLocaleString('en-PK',{maximumFractionDigits:2});}
+function login(){if($('loginPass').value===password){$('login').classList.add('hidden');$('app').classList.remove('hidden');renderAll();}else alert('Wrong password!');}
+function logout(){$('app').classList.add('hidden');$('login').classList.remove('hidden');$('loginPass').value='';}
+function showTab(name,btn){document.querySelectorAll('.tab').forEach(x=>x.classList.add('hidden'));$('tab-'+name).classList.remove('hidden');document.querySelectorAll('.tabs button').forEach(x=>x.classList.remove('active'));if(btn)btn.classList.add('active');}
+function addEntry(){let title=$('entryTitle').value.trim(),amount=Number($('entryAmount').value),type=$('entryType').value,date=$('entryDate').value||today(),party=$('entryParty').value.trim();if(!title||!Number.isFinite(amount)||amount<=0){alert('Description aur valid amount enter karein');return;}entries.unshift({id:Date.now(),title,amount,type,date,party});save();$('entryTitle').value='';$('entryAmount').value='';$('entryParty').value='';renderAll();alert('Transaction saved!');}
+function deleteEntry(id){if(confirm('Is transaction ko delete karna hai?')){entries=entries.filter(x=>x.id!==id);save();renderAll();}}
+function safe(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function renderEntries(){let q=$('searchEntries').value.toLowerCase(),from=$('fromDate').value,to=$('toDate').value;let list=entries.filter(x=>(x.title+' '+(x.party||'')).toLowerCase().includes(q)&&(!from||x.date>=from)&&(!to||x.date<=to));$('records').innerHTML=list.map(x=>`<div class="record"><div><div class="desc">${safe(x.title)}</div><div class="muted">${safe(x.date)} · ${safe(x.party||'No party')} <span class="pill">${x.type}</span></div></div><div style="text-align:right"><b class="amount ${x.type}">${x.type==='income'?'+':'−'}${money(x.amount)}</b><button class="danger" style="padding:6px;margin-top:6px" onclick="deleteEntry(${x.id})">Delete</button></div></div>`).join('')||'<div class="empty">No transactions found</div>';}
+function addCustomer(){let name=$('custName').value.trim();if(!name){alert('Customer name enter karein');return;}customers.unshift({id:Date.now(),name,phone:$('custPhone').value.trim(),note:$('custNote').value.trim()});save();$('custName').value='';$('custPhone').value='';$('custNote').value='';renderCustomers();}
+function renderCustomers(){let q=$('searchCustomers').value.toLowerCase();let list=customers.filter(c=>(c.name+' '+c.phone).toLowerCase().includes(q));$('customerList').innerHTML=list.map(c=>{let due=entries.filter(e=>e.party===c.name).reduce((s,e)=>s+(e.type==='expense'?e.amount:-e.amount),0);return `<div class="record"><div><b>${safe(c.name)}</b><div class="muted">${safe(c.phone)} · ${safe(c.note)}</div><div class="muted">Udhaar balance: ${money(due)}</div></div><button class="danger" style="width:auto" onclick="deleteCustomer(${c.id})">Delete</button></div>`}).join('')||'<div class="empty">No customers yet</div>';}
+function deleteCustomer(id){if(confirm('Customer delete karein?')){customers=customers.filter(c=>c.id!==id);save();renderCustomers();}}
+function addProduct(){let name=$('prodName').value.trim(),qty=Number($('prodQty').value),buy=Number($('prodBuy').value),sell=Number($('prodSell').value);if(!name||qty<0||!Number.isFinite(qty)){alert('Product aur valid quantity enter karein');return;}products.unshift({id:Date.now(),name,qty,buy,sell});save();$('prodName').value='';$('prodQty').value='';$('prodBuy').value='';$('prodSell').value='';renderProducts();}
+function renderProducts(){$('productList').innerHTML=products.map(p=>`<div class="record"><div><b>${safe(p.name)}</b><div class="muted">Stock: ${p.qty} · Buy: ${money(p.buy)} · Sale: ${money(p.sell)}</div></div><button class="danger" style="width:auto" onclick="deleteProduct(${p.id})">Delete</button></div>`).join('')||'<div class="empty">No products added</div>';}
+function deleteProduct(id){if(confirm('Product delete karein?')){products=products.filter(p=>p.id!==id);save();renderProducts();}}
+function renderAll(){let inc=entries.filter(x=>x.type==='income').reduce((s,x)=>s+x.amount,0),exp=entries.filter(x=>x.type==='expense').reduce((s,x)=>s+x.amount,0);$('income').textContent=money(inc);$('expense').textContent=money(exp);$('balance').textContent=money(inc-exp);$('count').textContent=entries.length;$('repIncome').textContent=money(inc);$('repExpense').textContent=money(exp);$('repBalance').textContent=money(inc-exp);let t= today(),ti=entries.filter(x=>x.date===t&&x.type==='income').reduce((s,x)=>s+x.amount,0),te=entries.filter(x=>x.date===t&&x.type==='expense').reduce((s,x)=>s+x.amount,0);$('todayIncome').textContent=money(ti);$('todayExpense').textContent=money(te);$('customerCount').textContent=customers.length;$('recent').innerHTML=entries.slice(0,5).map(x=>`<div class="record"><div><b>${safe(x.title)}</b><div class="muted">${safe(x.date)}</div></div><b class="amount ${x.type}">${x.type==='income'?'+':'−'}${money(x.amount)}</b></div>`).join('')||'<div class="empty">No activity yet</div>';renderEntries();renderCustomers();renderProducts();renderMonthly();}
+function renderMonthly(){let m={};entries.forEach(x=>{let k=(x.date||'').slice(0,7)||'Unknown';m[k]??={i:0,e:0};m[k][x.type==='income'?'i':'e']+=x.amount;});let keys=Object.keys(m).sort().reverse();$('monthly').innerHTML=keys.map(k=>`<div class="record"><div><b>${safe(k)}</b><div class="muted">Income ${money(m[k].i)} · Expense ${money(m[k].e)}</div></div><b>${money(m[k].i-m[k].e)}</b></div>`).join('')||'<div class="empty">No report data</div>';}
+function changePassword(){let old=$('oldPass').value,n=$('newPass').value;if(old!==password){alert('Current password ghalat hai');return;}if(n.length<4){alert('New password kam az kam 4 characters ka ho');return;}password=n;localStorage.setItem('asimPassword',password);$('oldPass').value='';$('newPass').value='';alert('Password updated');}
+function backupData(){let data={app:'ASIM HISAB BOOK',version:2,entries,customers,products};let blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='asim-hisab-backup-'+today()+'.json';a.click();URL.revokeObjectURL(a.href);}
+function restoreData(){let f=$('restoreFile').files[0];if(!f){alert('Backup file choose karein');return;}let r=new FileReader();r.onload=()=>{try{let d=JSON.parse(r.result);if(!Array.isArray(d.entries)||!Array.isArray(d.customers)||!Array.isArray(d.products))throw Error();if(!confirm('Current data replace ho jayega. Continue?'))return;entries=d.entries;customers=d.customers;products=d.products;save();renderAll();alert('Backup restored');}catch(e){alert('Invalid backup file');}};r.readAsText(f);}
+function downloadCSV(){let rows=[['Date','Description','Type','Amount','Party'],...entries.map(x=>[x.date,x.title,x.type,x.amount,x.party||''])];let csv=rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\n');let a=document.createElement('a'),url=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.href=url;a.download='asim-hisab-report.csv';a.click();URL.revokeObjectURL(url);}
+function clearAllData(){if(confirm('Kya aap waqai tamam transactions, customers aur stock delete karna chahte hain? Pehle backup bana lein.')){entries=[];customers=[];products=[];save();renderAll();}}
+</script>
+</body>
+</html>
